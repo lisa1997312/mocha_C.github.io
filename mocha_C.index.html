@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Business App 🖤</title>
+<style>
+  /* 視覺風格設定：極簡黑白風 🤍🖤 */
+  :root {
+    --bg-color: #f8f8f8;
+    --black: #000000;
+    --dark-grey: #333333;
+    --white: #ffffff;
+    --shadow: 6px 6px 0px var(--black);
+  }
+
+  body {
+    background-color: var(--bg-color);
+    background-image: url('https://www.transparenttextures.com/patterns/white-marble.png');
+    font-family: 'Arial Black', 'Helvetica Neue', sans-serif;
+    margin: 0;
+    padding: 20px;
+    padding-bottom: 100px;
+    color: var(--black);
+  }
+
+  .card {
+    background-color: var(--white);
+    border: 3px solid var(--black);
+    box-shadow: var(--shadow);
+    border-radius: 12px;
+    padding: 20px;
+    transition: transform 0.1s ease;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card:active {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0px var(--black);
+  }
+
+  .sticky-calc-container {
+    position: sticky;
+    top: 20px; 
+    z-index: 90; 
+    margin: 0 auto 20px auto; 
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(5px);
+  }
+
+  .grid-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: minmax(150px, auto);
+    gap: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .schedule-card {
+    grid-column: span 2;
+    background-color: var(--black);
+    color: var(--white);
+  }
+
+  .schedule-card h2 {
+    margin-top: 0;
+    color: var(--white);
+  }
+
+  .timeline {
+    display: flex;
+    overflow-x: auto;
+    gap: 15px;
+    padding-bottom: 10px;
+  }
+  
+  .timeline::-webkit-scrollbar { height: 8px; }
+  .timeline::-webkit-scrollbar-thumb { background: var(--white); border-radius: 4px; border: 1px solid var(--black); }
+
+  .time-item {
+    background: var(--white);
+    color: var(--black);
+    border: 2px solid var(--white);
+    padding: 10px 15px;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-weight: bold;
+  }
+
+  .records-card {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .revenue-card {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .big-btn {
+    background: var(--black);
+    color: var(--white);
+    border: 2px solid var(--black);
+    box-shadow: 3px 3px 0px var(--dark-grey);
+    padding: 10px 20px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 8px;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .bottom-add-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 85%;
+    max-width: 500px;
+    background-color: var(--black);
+    color: var(--white);
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+    padding: 15px 0;
+    border: 3px solid var(--black);
+    box-shadow: var(--shadow);
+    border-radius: 50px;
+    cursor: pointer;
+    z-index: 100;
+  }
+
+  .fab-calc {
+    position: fixed;
+    bottom: 100px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background-color: var(--white);
+    border: 3px solid var(--black);
+    box-shadow: 4px 4px 0px var(--black);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.8rem;
+    cursor: pointer;
+    z-index: 101;
+  }
+
+  /* 🌸 儲存後的訂單顯示樣式 */
+  .record-item {
+    border-bottom: 2px dashed var(--black);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .record-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .record-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: bold;
+  }
+
+  .record-details {
+    font-size: 0.85rem;
+    color: var(--dark-grey);
+    display: flex;
+    gap: 15px;
+  }
+
+  /* 共用彈出式視窗 */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 200;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.8);
+  }
+
+  .modal-content {
+    background-color: var(--white);
+    margin: 30px auto; 
+    padding: 20px;
+    border: 4px solid var(--black);
+    box-shadow: var(--shadow);
+    width: 80%;
+    max-width: 400px;
+    border-radius: 15px;
+    position: relative;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .input-group {
+    margin-bottom: 15px;
+    text-align: left;
+  }
+  
+  .input-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+  }
+
+  .input-group input[type="text"], 
+  .input-group input[type="number"], 
+  .input-group select {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid var(--black);
+    border-radius: 5px;
+    font-size: 1rem;
+    font-family: inherit;
+    box-sizing: border-box; 
+  }
+
+  .checkbox-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .checkbox-inline input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--black);
+    cursor: pointer;
+  }
+
+  .hint-text {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 5px;
+    display: block;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="card sticky-calc-container">
+  <h3 style="margin:0;">🧮 快速換算計算器</h3>
+  <button class="big-btn" onclick="openCalculator()">輸入成本 🧮</button>
+</div>
+
+<div class="grid-container">
+  
+  <div class="card schedule-card">
+    <h2>📆 行程與出貨進度</h2>
+    <div class="timeline">
+      <div class="time-item">10:00 確認訂單</div>
+      <div class="time-item">13:30 寄出包裹</div>
+      <div class="time-item">16:00 採購新貨</div>
+      <div class="time-item">20:00 結算今日</div>
+    </div>
+  </div>
+
+  <!-- 📋 乾淨俐落的訂單列表 -->
+  <div class="card records-card">
+    <h3 style="margin:0 0 15px 0;">📋 訂單與付款紀錄</h3>
+    <div id="records-list">
+      <!-- 這裡預設放一個範例給你看長怎樣！ -->
+      <div class="record-item">
+        <div class="record-header">
+          <span>📞 9876 5432</span>
+          <span>$450</span>
+        </div>
+        <div class="record-details">
+          <span>💳 PayMe</span>
+          <span style="color: var(--black); font-weight: bold;">✅ 已付清</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card revenue-card">
+    <h3 style="margin:0;">💰 本月盈利</h3>
+    <h2 style="color: var(--black); margin: 10px 0; font-size: 2.5rem;">$8,540</h2>
+    <p style="margin:0; font-size: 0.9rem; font-weight: bold;">(總收入 - 實際支出)</p>
+  </div>
+
+</div>
+
+<!-- 下方按鈕改成打開「新增紀錄」視窗！ -->
+<div class="bottom-add-btn" onclick="openRecordModal()">
+  ＋ 新增紀錄
+</div>
+
+<div class="fab-calc" onclick="openCalculator()">
+  🔢
+</div>
+
+<!-- 🔥 第一個彈出視窗：精算機 -->
+<div id="myCalculator" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeCalculator()">&times;</span>
+    <h2 style="margin-top: 0;">🧮 成本精算機</h2>
+    <span id="rate-status" class="hint-text" style="color: var(--black); font-weight: bold; margin-bottom: 15px;">⏳ 正在為你抓取今日即時匯率...</span>
+    
+    <div class="input-group">
+      <label>買貨幣值：</label>
+      <select id="currency-select">
+        <option value="HKD">港幣 (HKD)</option>
+        <option value="JPY">日圓 (JPY) 🇯🇵 +1.95%手續費</option>
+        <option value="TWD">台幣 (TWD) 🇹🇼 +1.95%手續費</option>
+        <option value="USD">美元 (USD) 🇺🇸 +1.95%手續費</option>
+        <option value="GBP">英鎊 (GBP) 🇬🇧 +1.95%手續費</option>
+        <option value="EUR">歐羅 (EUR) 🇪🇺 +1.95%手續費</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>商品金額：</label>
+      <input type="number" id="item-price" placeholder="輸入數字...">
+    </div>
+
+    <div class="input-group">
+      <label>集運/運費 (HKD)：</label>
+      <input type="number" id="shipping-fee" placeholder="輸入港幣運費..." value="0">
+    </div>
+
+    <button class="big-btn" onclick="calculateTotal()">一鍵算清成本！✨</button>
+    
+    <h2 id="result-display" style="color: var(--black); text-align: center; margin-top: 20px; margin-bottom: 5px;">總成本：$0.0 HKD</h2>
+    <span id="fee-details" class="hint-text" style="text-align: center;"></span>
+  </div>
+</div>
+
+<!-- 🔥 第二個彈出視窗：新增訂單紀錄 -->
+<div id="recordModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeRecordModal()">&times;</span>
+    <h2 style="margin-top: 0;">📋 新增訂單紀錄</h2>
+    
+    <div class="input-group">
+      <label>顧客電話 / 姓名：</label>
+      <input type="text" id="record-phone" placeholder="例如：9876 5432 (陳小姐)...">
+    </div>
+
+    <div class="input-group">
+      <label>付款金額 (HKD)：</label>
+      <input type="number" id="record-amount" placeholder="輸入金額...">
+    </div>
+
+    <div class="input-group">
+      <label>付款方式：</label>
+      <select id="record-method">
+        <option value="FPS">FPS 轉數快</option>
+        <option value="PayMe">PayMe</option>
+        <option value="Alipay">Alipay 支付寶</option>
+        <option value="Cash">現金 / 其他</option>
+      </select>
+    </div>
+
+    <div class="input-group" style="margin-top: 20px; margin-bottom: 20px;">
+      <label class="checkbox-inline">
+        <input type="checkbox" id="record-is-paid" checked> 
+        <strong>✅ 顧客已付全款</strong>
+      </label>
+    </div>
+
+    <button class="big-btn" onclick="saveNewRecord()">儲存訂單！💾</button>
+  </div>
+</div>
+
+<script>
+  // 🧮 計算機邏輯
+  const calcModal = document.getElementById("myCalculator");
+  let liveRates = { JPY: 0.051, TWD: 0.24, USD: 7.82, GBP: 9.85, EUR: 8.45 };
+
+  window.onload = async function() {
+    try {
+      let response = await fetch('https://open.er-api.com/v6/latest/HKD');
+      let data = await response.json();
+      liveRates.JPY = 1 / data.rates.JPY;
+      liveRates.TWD = 1 / data.rates.TWD;
+      liveRates.USD = 1 / data.rates.USD;
+      liveRates.GBP = 1 / data.rates.GBP;
+      liveRates.EUR = 1 / data.rates.EUR;
+      document.getElementById("rate-status").innerText = "✅ 已為你更新今日最新國際匯率！";
+    } catch (error) {
+      document.getElementById("rate-status").innerText = "⚠️ 無法連線，目前使用預估匯率喔。";
+    }
+  };
+
+  function openCalculator() { calcModal.style.display = "block"; }
+  function closeCalculator() { calcModal.style.display = "none"; }
+
+  function calculateTotal() {
+    let currency = document.getElementById("currency-select").value;
+    let price = parseFloat(document.getElementById("item-price").value) || 0;
+    let shipping = parseFloat(document.getElementById("shipping-fee").value) || 0;
+    let rate = 1; let bankFeeMultiplier = 1; let feeText = "";
+
+    if (currency !== "HKD") {
+      rate = liveRates[currency];
+      bankFeeMultiplier = 1.0195;
+      feeText = `(已自動加上 1.95% Visa手續費 💳<br>今日參考匯率: ${rate.toFixed(4)})`;
+    }
+
+    let totalHKD = (price * rate * bankFeeMultiplier) + shipping;
+    document.getElementById("result-display").innerText = "總成本：$" + totalHKD.toFixed(1) + " HKD";
+    document.getElementById("fee-details").innerHTML = feeText;
+  }
+
+  // 📋 訂單紀錄視窗邏輯
+  const recordModal = document.getElementById("recordModal");
+
+  function openRecordModal() { recordModal.style.display = "block"; }
+  function closeRecordModal() { recordModal.style.display = "none"; }
+
+  function saveNewRecord() {
+    // 抓取你輸入的資料
+    let phone = document.getElementById("record-phone").value || "未提供電話";
+    let amount = document.getElementById("record-amount").value || "0";
+    let method = document.getElementById("record-method").value;
+    let isPaid = document.getElementById("record-is-paid").checked;
+
+    let paidText = isPaid ? `<span style="color: var(--black); font-weight: bold;">✅ 已付清</span>` : `<span style="color: #888; font-weight: bold; text-decoration: underline;">⏳ 尚未付款</span>`;
+
+    // 建立新的一行
+    const list = document.getElementById("records-list");
+    const newItem = document.createElement("div");
+    newItem.className = "record-item";
+    
+    newItem.innerHTML = `
+      <div class="record-header">
+        <span>📞 ${phone}</span>
+        <span>$${amount}</span>
+      </div>
+      <div class="record-details">
+        <span>💳 ${method}</span>
+        ${paidText}
+      </div>
+    `;
+
+    // 加進去列表裡！
+    list.appendChild(newItem);
+    
+    // 關閉視窗並且清空剛才輸入的內容，方便下次輸入
+    closeRecordModal();
+    document.getElementById("record-phone").value = "";
+    document.getElementById("record-amount").value = "";
+    document.getElementById("record-is-paid").checked = true; // 預設打勾
+  }
+</script>
+
+</body>
+</html>
